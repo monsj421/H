@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Windows Security Host</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0c0c0c; color: #d4d4d4; font-family: Consolas, monospace; height: 100vh; display: grid; place-items: center; }
+  .panel { width: min(680px, 92vw); border: 1px solid #333; background: #141414; padding: 24px; }
+  .head { font-size: 13px; color: #9da5b4; border-bottom: 1px solid #262626; padding-bottom: 10px; margin-bottom: 16px; }
+  .line { font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .meter { margin: 18px 0 8px; height: 10px; background: #222; border: 1px solid #3a3a3a; }
+  .fill { height: 100%; width: 0%; background: #c8c8c8; transition: width .3s linear; }
+  .meta { display: flex; justify-content: space-between; font-size: 12px; color: #8c8c8c; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.65); place-items: center; }
+  .dialog { width: min(420px, 90vw); background: #1f1f1f; border: 1px solid #555; padding: 20px; font-family: Segoe UI, sans-serif; }
+  .dialog p { font-size: 14px; margin: 10px 0 18px; color: #e5e5e5; }
+  button { padding: 7px 14px; background: #2d2d2d; color: #fff; border: 1px solid #666; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="panel" id="panel">
+  <div class="head">Lsass.exe — Remote session verification</div>
+  <div class="line" id="out">Checking outbound sockets...</div>
+  <div class="meter"><div class="fill" id="fill"></div></div>
+  <div class="meta"><span id="pct">0%</span><span id="pid">PID 4912</span></div>
+</div>
+<div class="modal" id="modal">
+  <div class="dialog">
+    <strong>Session Interrupted</strong>
+    <p>Unexpected token in local security authority. Press Esc to exit fullscreen.</p>
+    <button onclick="location.reload()">Retry</button>
+  </div>
+</div>
+<script>
+  const steps = [[0,'Connecting to 10.0.0.14:445...'],[8,'SMB handshake timed out; retrying'],[19,'Reading \\Device\\HarddiskVolume3\\Windows\\System32'],[27,'Verification paused: I/O wait'],[37,'Verification paused: I/O wait'],[52,'Unexpected handle on \\Sessions\\1\\BaseNamedObjects'],[68,'Writing dump: C:\\ProgramData\\diag.dmp'],[68,'Dump stalled (disk queue length: 4)'],[86,'Closing open handles...'],[100,'Completed with warnings']];
+  const t0 = Date.now(), dur = 30000, fill = document.getElementById('fill'), pct = document.getElementById('pct'), out = document.getElementById('out');
+  const iv = setInterval(() => {
+    const e = Date.now() - t0, p = Math.min(100, Math.floor((e / dur) * 100));
+    const cur = [...steps].reverse().find(([at]) => p >= at) || steps[0];
+    fill.style.width = p + '%'; pct.textContent = p + '%'; out.textContent = cur[1];
+    if (e >= dur) { clearInterval(iv); document.getElementById('modal').style.display = 'grid'; }
+  }, 250);
+</script>
+</body>
+</html>
